@@ -1,0 +1,138 @@
+import Registration from '../models/Registration.js';
+import type { RegistrationStatus } from '../types/registration.js';
+
+interface ListRegistrationsFilters {
+  event?: string;
+  category?: string;
+  status?: string;
+}
+
+const normalizeParticipant = (participant: Record<string, unknown> | null | undefined) => ({
+  fullName: String(participant?.fullName ?? participant?.name ?? participant?.leadName ?? 'N/A'),
+  college: String(participant?.college ?? 'N/A'),
+  department: String(participant?.department ?? 'N/A'),
+  year: String(participant?.year ?? 'N/A'),
+  mobile: String(participant?.mobile ?? participant?.phone ?? 'N/A'),
+  email: String(participant?.email ?? ''),
+});
+
+const normalizeEvent = (event: Record<string, unknown> | null | undefined, index: number) => {
+  const rawMembers = Array.isArray(event?.members) ? event.members : [];
+  const eventMembers = rawMembers.map((member) => {
+    if (typeof member === 'string') {
+      return { name: member, role: 'Member' };
+    }
+
+    const memberRecord = member as Record<string, unknown> | undefined;
+    return {
+      name: String(memberRecord?.name ?? memberRecord?.fullName ?? 'N/A'),
+      role: String(memberRecord?.role ?? 'Member'),
+    };
+  });
+
+  if (eventMembers.length === 0) {
+    const fallbackName = event?.member2Name ?? event?.memberName ?? event?.leaderName;
+    if (fallbackName) {
+      eventMembers.push({ name: String(fallbackName), role: 'Member' });
+    }
+  }
+
+  return {
+    eventName: String(event?.eventName ?? event?.title ?? event?.name ?? `Event ${index + 1}`),
+    category: String(event?.category ?? 'technical') as 'technical' | 'non-technical',
+    teamName: String(event?.teamName ?? event?.team ?? 'N/A'),
+    members: eventMembers,
+  };
+};
+
+export async function listAdminRegistrations(filters: ListRegistrationsFilters) {
+  const query: Record<string, unknown> = {};
+
+  if (filters.event) {
+    query['events.eventName'] = filters.event;
+  }
+
+  if (filters.category) {
+    query['events.category'] = filters.category;
+  }
+
+  if (filters.status) {
+    query.status = filters.status;
+  }
+
+  const registrations = await Registration.find(query).sort({ createdAt: -1 }).lean();
+
+  return registrations.map((registration) => {
+    const participant = registration.leadParticipant as unknown as Record<string, unknown> | undefined;
+    const payment = registration.payment as unknown as Record<string, unknown> | undefined;
+
+    return {
+      id: String(registration._id),
+      registrationId: String(registration.registrationId ?? registration._id ?? 'N/A'),
+      leadParticipant: normalizeParticipant(participant),
+      events: Array.isArray(registration.events) && registration.events.length > 0
+        ? registration.events.map((event, index) => normalizeEvent(event as unknown as Record<string, unknown>, index))
+        : [],
+      payment: {
+        utrNumber: String(payment?.utrNumber ?? 'N/A'),
+        status: String(payment?.status ?? 'pending') as 'pending' | 'verified' | 'rejected',
+      },
+      status: String(registration.status ?? 'pending') as 'pending' | 'approved' | 'rejected',
+      createdAt: registration.createdAt,
+      updatedAt: registration.updatedAt,
+      approvedAt: registration.approvedAt,
+      rejectedAt: registration.rejectedAt,
+    };
+  });
+}
+
+export async function updateAdminRegistrationStatus(id: string, status: 'approved' | 'rejected') {
+  const registration = await Registration.findById(id).lean();
+
+  if (!registration) {
+    const error = new Error('Registration not found');
+    (error as Error & { statusCode?: number }).statusCode = 404;
+    throw error;
+  }
+
+  const update: {
+    status: RegistrationStatus;
+    approvedAt?: Date;
+    rejectedAt?: Date;
+  } = {
+    status,
+  };
+
+  if (status === 'approved') {
+    update.approvedAt = new Date();
+    update.rejectedAt = undefined;
+  }
+
+  if (status === 'rejected') {
+    update.rejectedAt = new Date();
+    update.approvedAt = undefined;
+  }
+
+  const updatedRegistration = await Registration.findByIdAndUpdate(
+    id,
+    {
+      $set: update,
+    },
+    { new: true, runValidators: true },
+  ).lean();
+
+  if (!updatedRegistration) {
+    const error = new Error('Registration not found');
+    (error as Error & { statusCode?: number }).statusCode = 404;
+    throw error;
+  }
+
+  return {
+    id: String(updatedRegistration._id),
+    registrationId: updatedRegistration.registrationId,
+    status: updatedRegistration.status,
+    approvedAt: updatedRegistration.approvedAt,
+    rejectedAt: updatedRegistration.rejectedAt,
+    updatedAt: updatedRegistration.updatedAt,
+  };
+}
