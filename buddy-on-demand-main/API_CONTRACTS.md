@@ -8,7 +8,7 @@ The canonical contract is intentionally aligned with the persisted MongoDB model
 - payment verification status (`payment.status`)
 - server-owned metadata such as `registrationId`, `createdAt`, and `updatedAt`
 
-This file is the source of truth for the next backend and frontend integration work. No business logic or route handlers are implemented in this phase.
+This document describes the implemented registration API, its validation rules, and the separate payment-verification workflow.
 
 ## 1. Canonical registration data structure
 
@@ -35,7 +35,7 @@ This file is the source of truth for the next backend and frontend integration w
     }
   ],
   "payment": {
-    "amount": 150,
+    "amount": 300,
     "utrNumber": "432109876543",
     "status": "pending"
   },
@@ -52,10 +52,15 @@ This file is the source of truth for the next backend and frontend integration w
 - `payment.status` is payment verification status: `pending | verified | rejected`.
 - `createdAt` and `updatedAt` are server-managed and must not be trusted from clients.
 - Public clients are not allowed to set approval or payment verification status.
-- `payment.amount` is controlled by the backend, and defaults to `150`.
+- `payment.amount` is calculated by the backend as ₹150 per unique participant name across all selected event rosters. A participant listed in both events is charged once.
 - `payment.utrNumber` is validated as exactly 12 digits.
+- A payment screenshot is required (JPEG, PNG, or WebP; maximum 5 MB). The backend stores it with the registration and compares the OCR-detected 12-digit reference and amount with the entered UTR and calculated fee.
+- OCR match, mismatch, or unreadable results are review signals only. Payment status remains `pending` until an administrator verifies the transaction against trusted payment records.
 - A registration may include a maximum of two selected events.
 - Every selected event requires a team name and at least one member.
+- Quiz, Paper Presentation, Web Designing, and Short Film allow 1–2 participants; Group Dance allows 1–10; Solo Dance allows exactly 1.
+- The fee counts each unique participant name across both event rosters once; matching is case-insensitive and ignores surrounding or repeated spaces.
+- The payment amount and QR remain hidden until the lead participant and all selected event details are complete.
 - Exactly one member in each event must have role `Lead`.
 - The lead member name must match `leadParticipant.fullName`.
 - Event-specific size rules are configurable via the shared event configuration.
@@ -86,7 +91,7 @@ The canonical field names are:
 
 ### Frontend-to-backend mapping notes
 
-The existing frontend form and local storage data are currently shaped differently and must be treated as a migration compatibility concern for Phase 9. The known canonical mapping is:
+The registration form submits the canonical request shape above. The locally stored registration summary still uses legacy field names, with this mapping:
 
 | Existing frontend field | Canonical contract field |
 | --- | --- |
@@ -96,11 +101,11 @@ The existing frontend form and local storage data are currently shaped different
 | `registration_id` | `registrationId` |
 | `payment_amount` | `payment.amount` |
 | `utr` | `payment.utrNumber` |
-| `events[]` item `id` / `title` / `member2Name` / `member2Phone` / `members` | normalized into `events[]` object with `eventName`, `teamName`, `members[]` |
+| `events[]` item `id` / `title` / `member2Phone` / `members` | normalized into `events[]` object with `eventName`, `teamName`, `members[]` |
 | `status` | `status` |
 | `verify_token` | internal/temporary verification value; not part of the public canonical contract |
 
-Important: these mappings are documented for future migration work only. The frontend is not modified in this phase.
+These mappings apply to the local registration summary; the public API request uses the canonical structure.
 
 ## 3. Reusable TypeScript shape
 
@@ -229,10 +234,14 @@ export interface AdminRegistrationResponse {
 - Method: `POST`
 - Path: `/api/registrations`
 - Purpose: Create a participant registration.
-- Public request: `leadParticipant`, `events`, and `payment.utrNumber`
+- Content type: `multipart/form-data`
+- Fields: `registration` (JSON containing `leadParticipant`, `events`, and `payment.utrNumber`) and `paymentScreenshot` (JPEG, PNG, or WebP, up to 5 MB)
 - Server-controlled values: `registrationId`, `status`, `payment.amount`, `payment.status`, `createdAt`, `updatedAt`
+- The server compares the OCR-detected UTR and amount with the submitted UTR and calculated fee. The submission response includes `ticket.eligible` and `ticket.reasons`; a ticket is available only when both checks match. The admin registration listing includes `payment.proof.ocrStatus` (`match`, `mismatch`, or `unreadable`) and detected UTRs and amounts. `match` requires both values to match; OCR does not independently verify a payment.
+- Administrators can view the private screenshot with `GET /api/admin/registrations/{id}/payment-proof`.
+- Administrators record independent transaction verification with `PATCH /api/admin/registrations/{id}/payment-status` and a JSON body containing `status: "verified"` or `"rejected"`. This is separate from registration approval.
 
-Request example:
+The `registration` form field contains:
 
 ```json
 {
@@ -326,7 +335,7 @@ Success response example:
 }
 ```
 
-### C. Admin registration listing
+### D. Admin registration listing
 
 - Method: `GET`
 - Path: `/api/admin/registrations?event={eventName}&category={technical|non-technical}`
@@ -342,7 +351,7 @@ GET /api/admin/registrations?event=Web%20Designing&category=technical
 x-admin-passcode: change-this-admin-passcode
 ```
 
-### D. Admin status update
+### E. Admin status update
 
 - Method: `PATCH`
 - Path: `/api/admin/registrations/{id}/status`
@@ -419,6 +428,8 @@ Required validation rules:
 - every event has at least one member
 - exactly one member has `role: 'Lead'`
 - lead member name must equal `leadParticipant.fullName`
+- Quiz, Paper Presentation, Web Designing, and Short Film allow at most 2 members; Group Dance allows at most 10; Solo Dance allows exactly 1
+- `payment.amount` is ₹150 multiplied by the count of unique participant names across selected event rosters
 - `payment.utrNumber` must be exactly 12 digits
 - `status` must be one of `pending | approved | rejected`
 - `payment.status` must be one of `pending | verified | rejected`
@@ -446,19 +457,12 @@ This project currently stores frontend registration entries in a local-storage s
 
 These are not the canonical data structure, but they are documented here to prevent accidental breakage. A migration or normalization layer will be required in a future integration phase.
 
-## 10. Implementation status of this phase
+## 10. Registration and pricing behavior
 
-This phase does not implement:
-
-- registration business logic
-- registration creation endpoints
-- admin login or auth
-- lookup logic
-- export generation
-- frontend redesign
-- dummy records
-
-This phase is limited to standardizing the contract, documentation, and compatibility guidance.
+- The registration form lets a participant select up to two events and enter a separate roster for each.
+- The lead is included in each roster's participant count. Team-size limits are enforced by the backend.
+- The backend charges ₹150 per unique participant name across selected event rosters; participants appearing in both events are counted once. Names are matched case-insensitively with repeated spaces normalized.
+- The payment QR image is selected by the resulting total using the cropped QR-only asset `public/upi-payment-qr-{amount}-code.png`.
 
 ## 11. Files relevant to this phase
 

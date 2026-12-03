@@ -7,7 +7,7 @@ const router = Router();
 router.get('/health', (_req, res) => {
   res.status(200).json({
     success: true,
-    message: 'MIRROR 2K26 backend is running',
+    message: 'MIRROR 2K27 backend is running',
     data: {
       status: 'healthy',
       database: getDatabaseStatus(),

@@ -14,26 +14,28 @@ const normalizeParticipant = (participant: Record<string, unknown> | null | unde
   year: String(participant?.year ?? 'N/A'),
   mobile: String(participant?.mobile ?? participant?.phone ?? 'N/A'),
   email: String(participant?.email ?? ''),
+  foodPreference: participant?.foodPreference === 'non-veg' ? 'non-veg' : 'veg',
 });
 
 const normalizeEvent = (event: Record<string, unknown> | null | undefined, index: number) => {
   const rawMembers = Array.isArray(event?.members) ? event.members : [];
   const eventMembers = rawMembers.map((member) => {
     if (typeof member === 'string') {
-      return { name: member, role: 'Member' };
+      return { name: member, role: 'Member', foodPreference: 'veg' };
     }
 
     const memberRecord = member as Record<string, unknown> | undefined;
     return {
       name: String(memberRecord?.name ?? memberRecord?.fullName ?? 'N/A'),
       role: String(memberRecord?.role ?? 'Member'),
+      foodPreference: memberRecord?.foodPreference === 'non-veg' ? 'non-veg' : 'veg',
     };
   });
 
   if (eventMembers.length === 0) {
     const fallbackName = event?.member2Name ?? event?.memberName ?? event?.leaderName;
     if (fallbackName) {
-      eventMembers.push({ name: String(fallbackName), role: 'Member' });
+      eventMembers.push({ name: String(fallbackName), role: 'Member', foodPreference: 'veg' });
     }
   }
 
@@ -65,6 +67,7 @@ export async function listAdminRegistrations(filters: ListRegistrationsFilters) 
   return registrations.map((registration) => {
     const participant = registration.leadParticipant as unknown as Record<string, unknown> | undefined;
     const payment = registration.payment as unknown as Record<string, unknown> | undefined;
+    const proof = payment?.['proof'] as Record<string, unknown> | undefined;
 
     return {
       id: String(registration._id),
@@ -74,8 +77,23 @@ export async function listAdminRegistrations(filters: ListRegistrationsFilters) 
         ? registration.events.map((event, index) => normalizeEvent(event as unknown as Record<string, unknown>, index))
         : [],
       payment: {
-        utrNumber: String(payment?.utrNumber ?? 'N/A'),
-        status: String(payment?.status ?? 'pending') as 'pending' | 'verified' | 'rejected',
+        utrNumber: String(payment?.['utrNumber'] ?? 'N/A'),
+        status: String(payment?.['status'] ?? 'pending') as 'pending' | 'verified' | 'rejected',
+        proof: proof
+          ? {
+              ocrStatus: String(proof['ocrStatus'] ?? 'unreadable') as 'match' | 'mismatch' | 'unreadable',
+              extractedUtrs: Array.isArray(proof['extractedUtrs'])
+                ? proof['extractedUtrs'].map(String)
+                : [],
+              extractedAmounts: Array.isArray(proof['extractedAmounts'])
+                ? proof['extractedAmounts'].map(Number).filter(Number.isFinite)
+                : [],
+              paymentDateTime: typeof proof['paymentDateTime'] === 'string'
+                ? proof['paymentDateTime']
+                : null,
+              contentType: String(proof['contentType'] ?? ''),
+            }
+          : null,
       },
       status: String(registration.status ?? 'pending') as 'pending' | 'approved' | 'rejected',
       createdAt: registration.createdAt,
@@ -84,6 +102,44 @@ export async function listAdminRegistrations(filters: ListRegistrationsFilters) 
       rejectedAt: registration.rejectedAt,
     };
   });
+}
+
+export async function getAdminPaymentProof(id: string) {
+  const registration = await Registration.findById(id)
+    .select('+payment.proof.image')
+    .exec();
+  const proof = registration?.payment?.proof;
+
+  if (!proof?.image) {
+    const error = new Error('Payment screenshot not found');
+    (error as Error & { statusCode?: number }).statusCode = 404;
+    throw error;
+  }
+
+  return {
+    image: proof.image,
+    contentType: proof.contentType ?? 'application/octet-stream',
+  };
+}
+
+export async function updateAdminPaymentStatus(id: string, status: 'verified' | 'rejected') {
+  const registration = await Registration.findByIdAndUpdate(
+    id,
+    { $set: { 'payment.status': status } },
+    { new: true, runValidators: true },
+  ).lean();
+
+  if (!registration) {
+    const error = new Error('Registration not found');
+    (error as Error & { statusCode?: number }).statusCode = 404;
+    throw error;
+  }
+
+  return {
+    id: String(registration._id),
+    registrationId: registration.registrationId,
+    paymentStatus: registration.payment.status,
+  };
 }
 
 export async function updateAdminRegistrationStatus(id: string, status: 'approved' | 'rejected') {

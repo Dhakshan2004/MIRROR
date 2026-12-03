@@ -8,6 +8,7 @@ export interface RegistrationEventEntry {
   member2Name?: string;
   member2Phone?: string;
   members?: string[];
+  memberFoodPreferences?: Array<'veg' | 'non-veg'>;
 }
 
 export interface RegistrationRecord {
@@ -18,6 +19,7 @@ export interface RegistrationRecord {
   year_of_study: string;
   mobile: string;
   email: string;
+  food_preference: 'veg' | 'non-veg';
   events: RegistrationEventEntry[];
   utr: string;
   payment_amount: number;
@@ -26,7 +28,7 @@ export interface RegistrationRecord {
   created_at: string;
 }
 
-const REGISTRATION_STORE_KEY = 'mirror-2k26-registrations';
+const REGISTRATION_STORE_KEY = 'mirror-2k27-registrations';
 
 export function getRegistrations(): RegistrationRecord[] {
   if (typeof window === 'undefined') return [];
@@ -53,7 +55,7 @@ export function generateRegistrationId() {
     .filter((value) => Number.isFinite(value));
 
   const nextNumber = ids.length ? Math.max(...ids) + 1 : 1001;
-  return `MIRROR-2K26-${nextNumber}`;
+  return `MIRROR-2K27-${nextNumber}`;
 }
 
 export function saveRegistration(record: RegistrationRecord) {

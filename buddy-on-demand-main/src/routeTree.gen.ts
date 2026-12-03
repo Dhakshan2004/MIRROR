@@ -13,8 +13,14 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as EventsRouteImport } from './routes/events'
+import { Route as FilmRulesRouteImport } from './routes/film-rules'
+import { Route as GroupDanceRulesRouteImport } from './routes/group-dance-rules'
+import { Route as PaperRulesRouteImport } from './routes/paper-rules'
 import { Route as PortalRouteImport } from './routes/portal'
+import { Route as QuizRulesRouteImport } from './routes/quiz-rules'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as SoloDanceRulesRouteImport } from './routes/solo-dance-rules'
+import { Route as WebDesignRulesRouteImport } from './routes/web-design-rules'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -36,14 +42,44 @@ const EventsRoute = EventsRouteImport.update({
   path: '/events',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FilmRulesRoute = FilmRulesRouteImport.update({
+  id: '/film-rules',
+  path: '/film-rules',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupDanceRulesRoute = GroupDanceRulesRouteImport.update({
+  id: '/group-dance-rules',
+  path: '/group-dance-rules',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaperRulesRoute = PaperRulesRouteImport.update({
+  id: '/paper-rules',
+  path: '/paper-rules',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortalRoute = PortalRouteImport.update({
   id: '/portal',
   path: '/portal',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuizRulesRoute = QuizRulesRouteImport.update({
+  id: '/quiz-rules',
+  path: '/quiz-rules',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SoloDanceRulesRoute = SoloDanceRulesRouteImport.update({
+  id: '/solo-dance-rules',
+  path: '/solo-dance-rules',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WebDesignRulesRoute = WebDesignRulesRouteImport.update({
+  id: '/web-design-rules',
+  path: '/web-design-rules',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -52,16 +88,28 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
+  '/film-rules': typeof FilmRulesRoute
+  '/group-dance-rules': typeof GroupDanceRulesRoute
+  '/paper-rules': typeof PaperRulesRoute
   '/portal': typeof PortalRoute
+  '/quiz-rules': typeof QuizRulesRoute
   '/register': typeof RegisterRoute
+  '/solo-dance-rules': typeof SoloDanceRulesRoute
+  '/web-design-rules': typeof WebDesignRulesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
+  '/film-rules': typeof FilmRulesRoute
+  '/group-dance-rules': typeof GroupDanceRulesRoute
+  '/paper-rules': typeof PaperRulesRoute
   '/portal': typeof PortalRoute
+  '/quiz-rules': typeof QuizRulesRoute
   '/register': typeof RegisterRoute
+  '/solo-dance-rules': typeof SoloDanceRulesRoute
+  '/web-design-rules': typeof WebDesignRulesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -69,22 +117,58 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
+  '/film-rules': typeof FilmRulesRoute
+  '/group-dance-rules': typeof GroupDanceRulesRoute
+  '/paper-rules': typeof PaperRulesRoute
   '/portal': typeof PortalRoute
+  '/quiz-rules': typeof QuizRulesRoute
   '/register': typeof RegisterRoute
+  '/solo-dance-rules': typeof SoloDanceRulesRoute
+  '/web-design-rules': typeof WebDesignRulesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/contact' | '/events' | '/portal' | '/register'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/contact'
+    | '/events'
+    | '/film-rules'
+    | '/group-dance-rules'
+    | '/paper-rules'
+    | '/portal'
+    | '/quiz-rules'
+    | '/register'
+    | '/solo-dance-rules'
+    | '/web-design-rules'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/contact' | '/events' | '/portal' | '/register'
+  to:
+    | '/'
+    | '/admin'
+    | '/contact'
+    | '/events'
+    | '/film-rules'
+    | '/group-dance-rules'
+    | '/paper-rules'
+    | '/portal'
+    | '/quiz-rules'
+    | '/register'
+    | '/solo-dance-rules'
+    | '/web-design-rules'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/contact'
     | '/events'
+    | '/film-rules'
+    | '/group-dance-rules'
+    | '/paper-rules'
     | '/portal'
+    | '/quiz-rules'
     | '/register'
+    | '/solo-dance-rules'
+    | '/web-design-rules'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -92,8 +176,14 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   ContactRoute: typeof ContactRoute
   EventsRoute: typeof EventsRoute
+  FilmRulesRoute: typeof FilmRulesRoute
+  GroupDanceRulesRoute: typeof GroupDanceRulesRoute
+  PaperRulesRoute: typeof PaperRulesRoute
   PortalRoute: typeof PortalRoute
+  QuizRulesRoute: typeof QuizRulesRoute
   RegisterRoute: typeof RegisterRoute
+  SoloDanceRulesRoute: typeof SoloDanceRulesRoute
+  WebDesignRulesRoute: typeof WebDesignRulesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -126,6 +216,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/film-rules': {
+      id: '/film-rules'
+      path: '/film-rules'
+      fullPath: '/film-rules'
+      preLoaderRoute: typeof FilmRulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/group-dance-rules': {
+      id: '/group-dance-rules'
+      path: '/group-dance-rules'
+      fullPath: '/group-dance-rules'
+      preLoaderRoute: typeof GroupDanceRulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paper-rules': {
+      id: '/paper-rules'
+      path: '/paper-rules'
+      fullPath: '/paper-rules'
+      preLoaderRoute: typeof PaperRulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portal': {
       id: '/portal'
       path: '/portal'
@@ -133,11 +244,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/quiz-rules': {
+      id: '/quiz-rules'
+      path: '/quiz-rules'
+      fullPath: '/quiz-rules'
+      preLoaderRoute: typeof QuizRulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/register': {
       id: '/register'
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solo-dance-rules': {
+      id: '/solo-dance-rules'
+      path: '/solo-dance-rules'
+      fullPath: '/solo-dance-rules'
+      preLoaderRoute: typeof SoloDanceRulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/web-design-rules': {
+      id: '/web-design-rules'
+      path: '/web-design-rules'
+      fullPath: '/web-design-rules'
+      preLoaderRoute: typeof WebDesignRulesRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -148,8 +280,14 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   ContactRoute: ContactRoute,
   EventsRoute: EventsRoute,
+  FilmRulesRoute: FilmRulesRoute,
+  GroupDanceRulesRoute: GroupDanceRulesRoute,
+  PaperRulesRoute: PaperRulesRoute,
   PortalRoute: PortalRoute,
+  QuizRulesRoute: QuizRulesRoute,
   RegisterRoute: RegisterRoute,
+  SoloDanceRulesRoute: SoloDanceRulesRoute,
+  WebDesignRulesRoute: WebDesignRulesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

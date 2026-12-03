@@ -24,6 +24,7 @@ export async function findRegistrationByQuery(query: string): Promise<Registrati
       department: registration.leadParticipant.department,
       year: registration.leadParticipant.year,
       mobile: registration.leadParticipant.mobile,
+      foodPreference: registration.leadParticipant.foodPreference,
     },
     events: registration.events,
     status: registration.status,

@@ -20,7 +20,7 @@ const ICONS: Record<string, LucideIcon> = {
   user: UserRound,
 };
 
-/** Showcase event card with hover glow and orange accent border. */
+/** Showcase event card with hover glow and blue accent border. */
 export function EventCard({
   event,
   className,

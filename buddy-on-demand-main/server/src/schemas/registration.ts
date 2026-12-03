@@ -22,6 +22,7 @@ export const participantSchema = z.object({
   year: createRequiredString('Year'),
   mobile: mobileSchema,
   email: emailSchema,
+  foodPreference: z.enum(['veg', 'non-veg']).default('veg'),
 });
 
 export const teamMemberSchema = z.object({
@@ -29,6 +30,7 @@ export const teamMemberSchema = z.object({
   role: z.enum(['Lead', 'Member'] as const, {
     message: 'Team member role must be Lead or Member.',
   }),
+  foodPreference: z.enum(['veg', 'non-veg']).default('veg'),
 });
 
 export const eventSelectionSchema = z
@@ -74,7 +76,7 @@ export const eventSelectionSchema = z
       });
     }
 
-    if (rule.maxMembers !== null && event.members.length > rule.maxMembers) {
+    if (event.members.length > rule.maxMembers) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['members'],

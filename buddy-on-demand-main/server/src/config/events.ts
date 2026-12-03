@@ -5,7 +5,7 @@ export interface EventRule {
   name: string;
   category: EventCategory;
   minMembers: number;
-  maxMembers: number | null;
+  maxMembers: number;
   requiresTeamName: boolean;
 }
 
@@ -16,35 +16,35 @@ export const EVENT_RULES: Record<string, EventRule> = {
     name: 'Quiz',
     category: 'technical',
     minMembers: 1,
-    maxMembers: null,
+    maxMembers: 2,
     requiresTeamName: true,
   },
   'paper-presentation': {
     name: 'Paper Presentation',
     category: 'technical',
     minMembers: 1,
-    maxMembers: null,
+    maxMembers: 2,
     requiresTeamName: true,
   },
   'web-designing': {
     name: 'Web Designing',
     category: 'technical',
     minMembers: 1,
-    maxMembers: null,
+    maxMembers: 2,
     requiresTeamName: true,
   },
   'short-film': {
     name: 'Short Film',
     category: 'non-technical',
     minMembers: 1,
-    maxMembers: null,
+    maxMembers: 2,
     requiresTeamName: true,
   },
   'group-dance': {
     name: 'Group Dance',
     category: 'non-technical',
     minMembers: 1,
-    maxMembers: null,
+    maxMembers: 7,
     requiresTeamName: true,
   },
   'solo-dance': {

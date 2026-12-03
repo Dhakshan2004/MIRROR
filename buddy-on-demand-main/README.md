@@ -1,10 +1,10 @@
-# MIRROR 2K26
+# MIRROR 2K27
 
 A modern college symposium registration portal for managing event participation, team registrations, payment verification, and admin review workflows.
 
 ## Overview
 
-MIRROR 2K26 is a full-stack event registration application designed for student participants to:
+MIRROR 2K27 is a full-stack event registration application designed for student participants to:
 
 - browse symposium events and categories
 - register for up to two events
@@ -22,6 +22,7 @@ The project includes both a user-facing frontend and supporting backend/admin fl
 - max two-event selection limit per participant
 - team-based event support for paired and group entries
 - payment UTR validation and confirmation step
+- payment screenshot upload with server-side OCR comparison against the entered UTR and calculated amount
 - generated registration IDs and submission records
 - admin-style access patterns for listing and review of registrations
 - API contracts and backend-ready data model documentation
@@ -55,7 +56,7 @@ The project includes both a user-facing frontend and supporting backend/admin fl
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22.12+
 - npm or bun
 - MongoDB running locally or a configured remote database
 
@@ -78,9 +79,10 @@ Required values include:
 ```env
 PORT=5000
 NODE_ENV=development
-MONGODB_URI=mongodb://127.0.0.1:27017/mirror_2k26
+MONGODB_URI=mongodb://127.0.0.1:27017/mirror_2k27
 FRONTEND_URL=http://localhost:5173
 ADMIN_ACCESS_CODE=change-this-admin-passcode
+VITE_API_BASE_URL=
 ```
 
 ### 3) Run the app
@@ -123,6 +125,17 @@ You can also start the compiled backend directly with:
 npm run server:start
 ```
 
+## Deployment
+
+The production frontend is hosted on Netlify, the Express API on Render, and registration data in MongoDB Atlas.
+
+1. Create the Netlify site and note its `netlify.app` origin. The first build will stop until the API URL is configured.
+2. Deploy the API using the repository-root `render.yaml` Blueprint. Set `MONGODB_URI` to the MongoDB Atlas connection string, `ADMIN_ACCESS_CODE` to a strong private value, and `FRONTEND_URL` to the Netlify site origin.
+3. In Netlify's environment variables, set `VITE_API_BASE_URL` to the deployed Render API origin, such as `https://your-api.onrender.com`, then deploy again.
+4. Keep `.env` local. Do not commit it or enter secrets into the frontend environment; `VITE_*` variables are included in browser code.
+
+The API health check is available at `/api/health`. Production startup requires `MONGODB_URI`, `FRONTEND_URL`, and `ADMIN_ACCESS_CODE`.
+
 ## Available Scripts
 
 ```bash
@@ -145,7 +158,10 @@ The application is structured around a participant registration flow that includ
 3. college and department information
 4. team/member details for selected events
 5. payment reference submission
-6. final confirmation and submission
+6. payment screenshot upload and UTR/amount comparison
+7. final confirmation and submission
+
+The calculated fee and QR are shown only after the required participant and event details are complete. The backend accepts JPEG, PNG, or WebP payment screenshots up to 5 MB. OCR compares the screenshot's detected UTR and payment amount with the entered UTR and calculated fee. A ticket is issued only when both values match; otherwise the registration is saved for review and the user sees why no ticket was generated. OCR results (match, mismatch, or unreadable) are shown to administrators as a review aid; payment remains pending until verified against trusted transaction records. Administrators can separately mark the payment verified or rejected from the dashboard. The screenshot is stored in MongoDB and is only served through the admin-authenticated API. On first OCR use, the Node server needs outbound network access to download Tesseract's English language data, which is cached in the operating system's temporary directory.
 
 The backend/API contracts for this flow are documented in [API_CONTRACTS.md](./API_CONTRACTS.md).
 

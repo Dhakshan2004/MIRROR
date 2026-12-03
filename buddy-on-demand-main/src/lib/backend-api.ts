@@ -7,11 +7,13 @@ export interface BackendLeadParticipant {
   year: string;
   mobile: string;
   email?: string;
+  foodPreference?: 'veg' | 'non-veg';
 }
 
 export interface BackendLookupEventMember {
   name: string;
   role: 'Lead' | 'Member';
+  foodPreference?: 'veg' | 'non-veg';
 }
 
 export interface BackendLookupEvent {
@@ -39,8 +41,14 @@ export interface BackendApiEnvelope<T> {
   errors?: Array<{ path: string; message: string }>;
 }
 
+export function apiUrl(path: string): string {
+  const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${baseUrl}${normalizedPath}`;
+}
+
 export async function lookupRegistrationViaApi(query: string): Promise<BackendLookupResponse | null> {
-  const response = await fetch(`/api/registrations/lookup?query=${encodeURIComponent(query)}`);
+  const response = await fetch(apiUrl(`/api/registrations/lookup?query=${encodeURIComponent(query)}`));
   if (!response.ok) {
     return null;
   }

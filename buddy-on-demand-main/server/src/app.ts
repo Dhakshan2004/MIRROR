@@ -14,7 +14,7 @@ export const createApp = () => {
       origin: env.FRONTEND_URL,
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-passcode'],
     }),
   );
 
@@ -30,7 +30,7 @@ export const createApp = () => {
   app.get('/api', (_req, res) => {
     res.status(200).json({
       success: true,
-      message: 'MIRROR 2K26 API root',
+      message: 'MIRROR 2K27 API root',
     });
   });
 

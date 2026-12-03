@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Instagram, Twitter, Youtube, Linkedin, Mail, MapPin, Phone, Zap } from "lucide-react";
+import { Instagram, Twitter, Youtube, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 
 const QUICK_LINKS: { to: string; label: string }[] = [
   { to: "/", label: "Home" },
@@ -23,11 +23,13 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-3">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <Zap className="h-5 w-5" strokeWidth={2.5} />
-              </span>
+              <img
+                src="/college-logo.png"
+                alt="Erode Arts and Science College"
+                className="h-9 w-9 object-contain"
+              />
               <span className="text-lg font-extrabold tracking-tight">
-                MIRROR <span className="text-gradient">2K26</span>
+                MIRROR <span className="text-gradient">2K27</span>
               </span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -74,22 +76,35 @@ export function Footer() {
             <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
               <li className="flex items-start gap-2.5">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span>Staff coordinator contact — to be announced</span>
+                <a href="tel:6382419254" className="transition-colors hover:text-primary">
+                  MATHANRAM A — 6382419254
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <a href="tel:9345381549" className="transition-colors hover:text-primary">
+                  ABUBAKER SIDDIQ J — 9345381549
+                </a>
               </li>
               <li className="flex items-start gap-2.5">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span>Official email — to be announced</span>
+                <a
+                  href="mailto:mirror2k27@gmail.com"
+                  className="transition-colors hover:text-primary"
+                >
+                  mirror2k27@gmail.com
+                </a>
               </li>
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span>Venue — to be announced</span>
+                <span>Erode Arts and Science College, Erode</span>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-10 border-t border-border pt-6 text-center text-xs text-muted-foreground">
-          Copyright © 2026 MIRROR 2K26. All rights reserved.
+          Copyright © 2027 MIRROR 2K27. All rights reserved.
         </div>
       </div>
     </footer>

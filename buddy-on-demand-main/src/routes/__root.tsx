@@ -6,9 +6,10 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useRouterState,
   type ErrorComponentProps,
 } from '@tanstack/react-router';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
@@ -80,14 +81,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'MIRROR 2K26 | College Symposium' },
-      { name: 'description', content: 'Premium college symposium website for MIRROR 2K26.' },
-      { name: 'author', content: 'MIRROR 2K26' },
-      { property: 'og:title', content: 'MIRROR 2K26 | College Symposium' },
+      { title: 'MIRROR 2K27 | College Symposium' },
+      { name: 'description', content: 'Premium college symposium website for MIRROR 2K27.' },
+      { name: 'author', content: 'MIRROR 2K27' },
+      { property: 'og:title', content: 'MIRROR 2K27 | College Symposium' },
       { property: 'og:description', content: 'Unleash your talent, challenge your limits, create your moment.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary_large_image' },
-      { name: 'twitter:site', content: '@MIRROR2K26' },
+      { name: 'twitter:site', content: '@MIRROR2K27' },
     ],
     links: [
       {
@@ -95,6 +96,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/favicon.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -119,16 +122,92 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="min-h-screen bg-background text-foreground">
-        <Navbar />
-        <main className="min-h-[calc(100vh-8rem)]">
-          <Outlet />
-        </main>
-        <Footer />
+      <div className="relative isolate min-h-screen bg-background text-foreground">
+        <ScrollProgress />
+        <DustParticles />
+        <div className="relative z-10">
+          <Navbar />
+          <main className="min-h-[calc(100vh-8rem)]">
+            <div key={pathname} className="route-enter">
+              <Outlet />
+            </div>
+          </main>
+          <Footer />
+        </div>
       </div>
     </QueryClientProvider>
+  );
+}
+
+function ScrollProgress() {
+  const progressRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollableHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const progress =
+        scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
+
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${Math.min(progress, 1)})`;
+      }
+    };
+
+    let frame = 0;
+    const handleScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        updateProgress();
+        frame = 0;
+      });
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', updateProgress);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return <div ref={progressRef} className="page-scroll-progress" aria-hidden="true" />;
+}
+
+function DustParticles() {
+  const [particleCount, setParticleCount] = useState(72);
+
+  useEffect(() => {
+    const mobileBreakpoint = window.matchMedia('(max-width: 639px)');
+    const updateParticleCount = () => {
+      setParticleCount(mobileBreakpoint.matches ? 72 : 240);
+    };
+
+    updateParticleCount();
+    mobileBreakpoint.addEventListener('change', updateParticleCount);
+    return () => mobileBreakpoint.removeEventListener('change', updateParticleCount);
+  }, []);
+
+  return (
+    <div className="dust-field" aria-hidden="true">
+      {Array.from({ length: particleCount }, (_, index) => (
+        <span
+          key={index}
+          className="dust-particle"
+          style={{
+            left: `${(index * 43 + 7) % 100}%`,
+            top: `${(index * 67 + 11) % 100}%`,
+            animationDelay: `${-((index * 0.31) % 14)}s`,
+            animationDuration: `${8 + (index % 7)}s`,
+          }}
+        />
+      ))}
+    </div>
   );
 }

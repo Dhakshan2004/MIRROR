@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AddressInfo } from 'node:net';
+import type { Server } from 'node:http';
 import { z } from 'zod';
 
 vi.mock('../../server/src/services/registrationService.js', () => ({
@@ -14,18 +14,42 @@ import { createApp } from '../../server/src/app.js';
 import { createRegistration } from '../../server/src/services/registrationService.js';
 import { findRegistrationByQuery } from '../../server/src/services/registrationLookupService.js';
 
+const createRegistrationFormData = (registration: unknown) => {
+  const boundary = '----mirror-test-boundary';
+  const body = Buffer.concat([
+    Buffer.from(
+      `--${boundary}\r\nContent-Disposition: form-data; name="registration"\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(registration)}\r\n` +
+        `--${boundary}\r\nContent-Disposition: form-data; name="paymentScreenshot"; filename="payment.png"\r\nContent-Type: image/png\r\n\r\n`,
+    ),
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    Buffer.from(`\r\n--${boundary}--\r\n`),
+  ]);
+  return { body, contentType: `multipart/form-data; boundary=${boundary}` };
+};
+
 describe('backend API routes', () => {
-  let server: ReturnType<typeof createApp> & { close: (cb?: () => void) => void };
+  let server: Server | undefined;
+
+  const startServer = (app: ReturnType<typeof createApp>): number => {
+    const listeningServer = app.listen(0);
+    server = listeningServer;
+    const address = listeningServer.address();
+    if (!address || typeof address === 'string') {
+      throw new Error('Test server did not bind to a TCP port.');
+    }
+    return address.port;
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.ADMIN_ACCESS_CODE = 'mirror-admin-secret';
+    process.env['ADMIN_ACCESS_CODE'] = 'mirror-admin-secret';
   });
 
   afterEach(async () => {
-    if (server) {
+    const listeningServer = server;
+    if (listeningServer) {
       await new Promise<void>((resolve, reject) => {
-        server.close((error?: Error) => {
+        listeningServer.close((error?: Error) => {
           if (error) reject(error);
           else resolve();
         });
@@ -37,36 +61,32 @@ describe('backend API routes', () => {
     vi.mocked(createRegistration).mockRejectedValue(
       new z.ZodError([
         {
-          code: 'too_small',
-          minimum: 1,
-          type: 'string',
-          inclusive: true,
-          exact: false,
+          code: 'custom',
           message: 'Full name is required.',
           path: ['leadParticipant', 'fullName'],
         },
       ]),
     );
-
     const app = createApp();
-    server = app.listen(0) as typeof server;
-    const { port } = server.address() as AddressInfo;
+    const port = startServer(app);
+
+    const formData = createRegistrationFormData({
+      leadParticipant: {
+        fullName: '',
+        college: '',
+        department: '',
+        year: '',
+        mobile: '123',
+        email: 'bad-email',
+      },
+      events: [],
+      payment: { utrNumber: '123' },
+    });
 
     const response = await fetch(`http://127.0.0.1:${port}/api/registrations`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        leadParticipant: {
-          fullName: '',
-          college: '',
-          department: '',
-          year: '',
-          mobile: '123',
-          email: 'bad-email',
-        },
-        events: [],
-        payment: { utrNumber: '123' },
-      }),
+      headers: { 'Content-Type': formData.contentType },
+      body: formData.body,
     });
 
     expect(response.status).toBe(400);
@@ -76,10 +96,79 @@ describe('backend API routes', () => {
     expect(Array.isArray(body.errors)).toBe(true);
   });
 
+  it('only reports a duplicate UTR when the UTR unique index caused the conflict', async () => {
+    vi.mocked(createRegistration).mockRejectedValue(
+      Object.assign(new Error('Duplicate key'), {
+        code: 11000,
+        keyPattern: { registrationId: 1 },
+      }),
+    );
+    const app = createApp();
+    const port = startServer(app);
+    const formData = createRegistrationFormData({ payment: { utrNumber: '123456789012' } });
+
+    const response = await fetch(`http://127.0.0.1:${port}/api/registrations`, {
+      method: 'POST',
+      headers: { 'Content-Type': formData.contentType },
+      body: formData.body,
+    });
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toMatchObject({
+      success: false,
+      message: 'A registration ID conflict occurred. Please retry your submission.',
+    });
+  });
+
+  it('returns a duplicate UTR conflict when the UTR unique index caused it', async () => {
+    vi.mocked(createRegistration).mockRejectedValue(
+      Object.assign(new Error('Duplicate key'), {
+        code: 11000,
+        keyPattern: { 'payment.utrNumber': 1 },
+      }),
+    );
+    const app = createApp();
+    const port = startServer(app);
+    const formData = createRegistrationFormData({ payment: { utrNumber: '123456789012' } });
+
+    const response = await fetch(`http://127.0.0.1:${port}/api/registrations`, {
+      method: 'POST',
+      headers: { 'Content-Type': formData.contentType },
+      body: formData.body,
+    });
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toMatchObject({
+      success: false,
+      message: 'A registration already exists for this UTR number.',
+    });
+  });
+
+  it('keeps numeric MongoDB errors inside the JSON error handler', async () => {
+    vi.mocked(createRegistration).mockRejectedValue(
+      Object.assign(new Error('Database operation failed'), { code: 11000 }),
+    );
+    const app = createApp();
+    const port = startServer(app);
+    const formData = createRegistrationFormData({ payment: { utrNumber: '123456789012' } });
+
+    const response = await fetch(`http://127.0.0.1:${port}/api/registrations`, {
+      method: 'POST',
+      headers: { 'Content-Type': formData.contentType },
+      body: formData.body,
+    });
+
+    expect(response.status).toBe(500);
+    expect(response.headers.get('content-type')).toContain('application/json');
+    await expect(response.json()).resolves.toMatchObject({
+      success: false,
+      message: 'Database operation failed',
+    });
+  });
+
   it('returns not found for an unmatched participant lookup', async () => {
     const app = createApp();
-    server = app.listen(0) as typeof server;
-    const { port } = server.address() as AddressInfo;
+    const port = startServer(app);
 
     vi.mocked(findRegistrationByQuery).mockResolvedValue(null);
 
@@ -93,8 +182,7 @@ describe('backend API routes', () => {
 
   it('requires admin passcode for admin listing', async () => {
     const app = createApp();
-    server = app.listen(0) as typeof server;
-    const { port } = server.address() as AddressInfo;
+    const port = startServer(app);
 
     const response = await fetch(`http://127.0.0.1:${port}/api/admin/registrations`);
 
@@ -104,47 +192,102 @@ describe('backend API routes', () => {
     expect(body.message).toBe('Unauthorized');
   });
 
+  it('protects payment screenshot access with the admin passcode', async () => {
+    const app = createApp();
+    const port = startServer(app);
+
+    const response = await fetch(`http://127.0.0.1:${port}/api/admin/registrations/registration-id/payment-proof`);
+
+    expect(response.status).toBe(401);
+    const body = await response.json();
+    expect(body.message).toBe('Unauthorized');
+  });
+
+  it('does not expose spot registration endpoints', async () => {
+    const app = createApp();
+    const port = startServer(app);
+
+    const accessResponse = await fetch(`http://127.0.0.1:${port}/api/spot-registration/access`, {
+      method: 'POST',
+    });
+    const submissionResponse = await fetch(`http://127.0.0.1:${port}/api/spot-registrations`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    expect(accessResponse.status).toBe(404);
+    expect(submissionResponse.status).toBe(404);
+    expect(vi.mocked(createRegistration)).not.toHaveBeenCalled();
+  });
+
   it('accepts a valid registration submission when the service succeeds', async () => {
     const app = createApp();
-    server = app.listen(0) as typeof server;
-    const { port } = server.address() as AddressInfo;
+    const port = startServer(app);
 
     vi.mocked(createRegistration).mockResolvedValue({
-      registrationId: 'MIRROR-2K26-1001',
+      registrationId: 'MIRROR-2K27-1001',
       status: 'pending',
+      ticket: {
+        eligible: true,
+        reasons: [],
+      },
       payment: {
         amount: 150,
         status: 'pending',
       },
     });
 
+    const formData = createRegistrationFormData({
+      leadParticipant: {
+        fullName: 'Aarav Sharma',
+        college: 'SRM University',
+        department: 'CSE',
+        year: '2nd Year',
+        mobile: '9876543210',
+        email: 'aarav@example.com',
+      },
+      events: [
+        {
+          category: 'technical',
+          eventName: 'Quiz',
+          teamName: 'Brain Storm',
+          members: [{ name: 'Aarav Sharma', role: 'Lead' }],
+        },
+      ],
+      payment: { utrNumber: '123456789012' },
+    });
+
     const response = await fetch(`http://127.0.0.1:${port}/api/registrations`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        leadParticipant: {
-          fullName: 'Aarav Sharma',
-          college: 'SRM University',
-          department: 'CSE',
-          year: '2nd Year',
-          mobile: '9876543210',
-          email: 'aarav@example.com',
-        },
-        events: [
-          {
-            category: 'technical',
-            eventName: 'Quiz',
-            teamName: 'Brain Storm',
-            members: [{ name: 'Aarav Sharma', role: 'Lead' }],
-          },
-        ],
-        payment: { utrNumber: '123456789012' },
-      }),
+      headers: { 'Content-Type': formData.contentType },
+      body: formData.body,
     });
 
     expect(response.status).toBe(201);
     const body = await response.json();
     expect(body.success).toBe(true);
-    expect(body.data.registrationId).toBe('MIRROR-2K26-1001');
+    expect(body.data.registrationId).toBe('MIRROR-2K27-1001');
+    expect(createRegistration).toHaveBeenCalledWith(
+      expect.objectContaining({ leadParticipant: expect.objectContaining({ fullName: 'Aarav Sharma' }) }),
+      expect.any(Buffer),
+      'image/png',
+    );
+  });
+
+  it('requires a payment screenshot before creating a registration', async () => {
+    const app = createApp();
+    const port = startServer(app);
+
+    const response = await fetch(`http://127.0.0.1:${port}/api/registrations`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-forwarded-for': '192.0.2.255',
+      },
+      body: JSON.stringify({}),
+    });
+
+    expect(response.status).toBe(400);
+    expect(vi.mocked(createRegistration)).not.toHaveBeenCalled();
   });
 });

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: mirror-2k27-api
+    runtime: node
+    rootDir: buddy-on-demand-main
+    buildCommand: npm ci --include=dev && npm run server:build
+    startCommand: npm run server:start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: ADMIN_ACCESS_CODE
+        sync: false

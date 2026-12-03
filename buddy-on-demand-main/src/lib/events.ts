@@ -9,6 +9,7 @@ export interface EventDef {
   category: EventCategory;
   description: string;
   teamSizeLabel: string;
+  maxMembers: number;
   teamMode: TeamMode;
   icon: string;
 }
@@ -20,7 +21,8 @@ export const EVENTS: EventDef[] = [
     category: "technical",
     description:
       "A battle of brains across computing, science and general technology. Rapid-fire rounds, logics and buzzer finishes.",
-    teamSizeLabel: "Team of 2 members",
+    teamSizeLabel: "1–2 members",
+    maxMembers: 2,
     teamMode: "pair",
     icon: "brain",
   },
@@ -30,7 +32,8 @@ export const EVENTS: EventDef[] = [
     category: "technical",
     description:
       "Present your research and ideas to an expert panel. Judged on content, clarity, delivery and innovation.",
-    teamSizeLabel: "Team of 2 members",
+    teamSizeLabel: "1–2 members",
+    maxMembers: 2,
     teamMode: "pair",
     icon: "file-text",
   },
@@ -40,7 +43,8 @@ export const EVENTS: EventDef[] = [
     category: "technical",
     description:
       "Design and build a website against the clock. Creativity, usability and clean code take the podium.",
-    teamSizeLabel: "Team of 2 members",
+    teamSizeLabel: "1–2 members",
+    maxMembers: 2,
     teamMode: "pair",
     icon: "code",
   },
@@ -50,7 +54,8 @@ export const EVENTS: EventDef[] = [
     category: "non-technical",
     description:
       "Tell a story that stays with the audience. Screen your short film and compete on screenplay, direction and impact.",
-    teamSizeLabel: "Flexible team size",
+    teamSizeLabel: "1–2 members",
+    maxMembers: 2,
     teamMode: "flexible",
     icon: "film",
   },
@@ -60,7 +65,8 @@ export const EVENTS: EventDef[] = [
     category: "non-technical",
     description:
       "Sync, energy and stage presence. Bring your crew and light up the floor with your best performance.",
-    teamSizeLabel: "Multiple members allowed",
+    teamSizeLabel: "2–7 members",
+    maxMembers: 7,
     teamMode: "flexible",
     icon: "users",
   },
@@ -70,7 +76,8 @@ export const EVENTS: EventDef[] = [
     category: "non-technical",
     description:
       "One performer, one spotlight. Own the stage with your solo routine and steal the show.",
-    teamSizeLabel: "Individual participation",
+    teamSizeLabel: "1 member",
+    maxMembers: 1,
     teamMode: "solo",
     icon: "user",
   },

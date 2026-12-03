@@ -1,14 +1,26 @@
 import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { createRegistration } from '../services/registrationService.js';
+import { detectPaymentProofContentType } from '../services/paymentProof.js';
 
-const isDuplicateKeyError = (error: unknown): boolean => {
+const getDuplicateKeyFields = (error: unknown): string[] => {
   if (typeof error !== 'object' || error === null) {
-    return false;
+    return [];
   }
 
-  const mongoError = error as { code?: number };
-  return mongoError.code === 11000;
+  const mongoError = error as {
+    code?: number;
+    keyPattern?: Record<string, unknown>;
+    keyValue?: Record<string, unknown>;
+  };
+  if (mongoError.code !== 11000) {
+    return [];
+  }
+
+  return [...new Set([
+    ...Object.keys(mongoError.keyPattern ?? {}),
+    ...Object.keys(mongoError.keyValue ?? {}),
+  ])];
 };
 
 export const submitRegistration = async (
@@ -17,7 +29,42 @@ export const submitRegistration = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const registration = await createRegistration(req.body);
+    const file = req.file;
+
+    if (!file) {
+      res.status(400).json({
+        success: false,
+        message: 'Payment screenshot is required',
+        errors: [{ path: 'paymentScreenshot', message: 'Upload a JPEG, PNG, or WebP payment screenshot.' }],
+      });
+      return;
+    }
+
+    let registrationInput: unknown = req.body;
+    if (typeof req.body.registration === 'string') {
+      try {
+        registrationInput = JSON.parse(req.body.registration) as unknown;
+      } catch {
+        res.status(400).json({
+          success: false,
+          message: 'Invalid registration data',
+          errors: [{ path: 'registration', message: 'Registration data must be valid JSON.' }],
+        });
+        return;
+      }
+    }
+
+    const contentType = detectPaymentProofContentType(file.buffer);
+    if (!contentType) {
+      res.status(400).json({
+        success: false,
+        message: 'Unsupported payment screenshot',
+        errors: [{ path: 'paymentScreenshot', message: 'The uploaded file must be a valid JPEG, PNG, or WebP image.' }],
+      });
+      return;
+    }
+
+    const registration = await createRegistration(registrationInput, file.buffer, contentType);
 
     res.status(201).json({
       success: true,
@@ -37,7 +84,8 @@ export const submitRegistration = async (
       return;
     }
 
-    if (isDuplicateKeyError(error)) {
+    const duplicateKeyFields = getDuplicateKeyFields(error);
+    if (duplicateKeyFields.includes('payment.utrNumber')) {
       res.status(409).json({
         success: false,
         message: 'A registration already exists for this UTR number.',
@@ -47,6 +95,14 @@ export const submitRegistration = async (
             message: 'Duplicate UTR number.',
           },
         ],
+      });
+      return;
+    }
+
+    if (duplicateKeyFields.includes('registrationId') || duplicateKeyFields.includes('registration_id')) {
+      res.status(503).json({
+        success: false,
+        message: 'A registration ID conflict occurred. Please retry your submission.',
       });
       return;
     }

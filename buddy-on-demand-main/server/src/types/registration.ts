@@ -2,6 +2,17 @@ export type EventCategory = 'technical' | 'non-technical';
 export type RegistrationStatus = 'pending' | 'approved' | 'rejected';
 export type PaymentStatus = 'pending' | 'verified' | 'rejected';
 export type TeamRole = 'Lead' | 'Member';
+export type PaymentProofOcrStatus = 'match' | 'mismatch' | 'unreadable';
+
+export interface PaymentProof {
+  image: Buffer;
+  contentType: 'image/jpeg' | 'image/png' | 'image/webp';
+  ocrStatus: PaymentProofOcrStatus;
+  extractedUtrs: string[];
+  extractedAmounts: number[];
+  paymentDateTime?: string | null;
+  uploadedAt: Date;
+}
 
 export interface Participant {
   fullName: string;
@@ -10,11 +21,13 @@ export interface Participant {
   year: string;
   mobile: string;
   email: string;
+  foodPreference: 'veg' | 'non-veg';
 }
 
 export interface TeamMember {
   name: string;
   role: TeamRole;
+  foodPreference: 'veg' | 'non-veg';
 }
 
 export interface RegistrationEvent {
@@ -28,6 +41,7 @@ export interface Payment {
   amount: number;
   utrNumber: string;
   status: PaymentStatus;
+  proof?: PaymentProof;
 }
 
 export interface RegistrationRequest {
@@ -41,6 +55,10 @@ export interface RegistrationRequest {
 export interface RegistrationSubmissionResponse {
   registrationId: string;
   status: RegistrationStatus;
+  ticket: {
+    eligible: boolean;
+    reasons: string[];
+  };
   payment: {
     amount: number;
     status: PaymentStatus;
@@ -55,6 +73,7 @@ export interface RegistrationLookupResponse {
     department: string;
     year: string;
     mobile: string;
+    foodPreference: 'veg' | 'non-veg';
   };
   events: RegistrationEvent[];
   status: RegistrationStatus;

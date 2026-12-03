@@ -9,13 +9,19 @@ export const notFoundHandler = (req: Request, res: Response) => {
 };
 
 export const errorMiddleware = (
-  err: Error & { statusCode?: number; status?: number },
+  err: Error & { statusCode?: number; status?: number; code?: string | number },
   req: Request,
   res: Response,
   _next: NextFunction,
 ) => {
-  const statusCode = err.statusCode ?? err.status ?? 500;
-  const isDevelopment = process.env.NODE_ENV !== 'production';
+  const isMulterLimitError = typeof err.code === 'string' && err.code.startsWith('LIMIT_');
+  const statusCode =
+    err.code === 'LIMIT_FILE_SIZE' || err.code === 'LIMIT_FIELD_VALUE'
+      ? 413
+      : isMulterLimitError
+        ? 400
+        : err.statusCode ?? err.status ?? 500;
+  const isDevelopment = process.env['NODE_ENV'] !== 'production';
 
   logger.error(`Unhandled error for ${req.method} ${req.originalUrl}`, {
     statusCode,
@@ -25,7 +31,7 @@ export const errorMiddleware = (
 
   res.status(statusCode).json({
     success: false,
-    message: isDevelopment ? err.message : 'Internal server error',
+    message: statusCode < 500 || isDevelopment ? err.message : 'Internal server error',
     ...(isDevelopment && { stack: err.stack }),
   });
 };

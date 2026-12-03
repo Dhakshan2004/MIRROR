@@ -5,8 +5,17 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import netlify from "@netlify/vite-plugin-tanstack-start";
+
+const isNetlifyBuild = process.env['NETLIFY'] === 'true';
+
+if (isNetlifyBuild && !process.env['VITE_API_BASE_URL']?.trim()) {
+  throw new Error('Set VITE_API_BASE_URL to the deployed Render API origin before building on Netlify.');
+}
 
 export default defineConfig({
+  plugins: isNetlifyBuild ? [netlify()] : [],
+  nitro: isNetlifyBuild ? false : undefined,
   vite: {
     server: {
       proxy: {

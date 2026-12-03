@@ -9,6 +9,7 @@ const participantSchema = new Schema(
     year: { type: String, required: true, trim: true },
     mobile: { type: String, required: true, trim: true, index: true },
     email: { type: String, required: true, trim: true, lowercase: true, index: true },
+    foodPreference: { type: String, enum: ['veg', 'non-veg'], required: true, default: 'veg' },
   },
   { _id: false },
 );
@@ -21,6 +22,7 @@ const teamMemberSchema = new Schema(
       enum: ['Lead', 'Member'],
       required: true,
     },
+    foodPreference: { type: String, enum: ['veg', 'non-veg'], required: true, default: 'veg' },
   },
   { _id: false },
 );
@@ -39,6 +41,19 @@ const eventSchema = new Schema(
       required: true,
       default: [],
     },
+  },
+  { _id: false },
+);
+
+const paymentProofSchema = new Schema(
+  {
+    image: { type: Buffer, required: true, select: false },
+    contentType: { type: String, enum: ['image/jpeg', 'image/png', 'image/webp'], required: true },
+    ocrStatus: { type: String, enum: ['match', 'mismatch', 'unreadable'], required: true },
+    extractedUtrs: { type: [String], default: [] },
+    extractedAmounts: { type: [Number], default: [] },
+    paymentDateTime: { type: String, trim: true },
+    uploadedAt: { type: Date, required: true },
   },
   { _id: false },
 );
@@ -65,6 +80,7 @@ const paymentSchema = new Schema(
       required: true,
       default: 'pending',
     },
+    proof: { type: paymentProofSchema },
   },
   { _id: false },
 );

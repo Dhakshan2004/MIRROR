@@ -26,7 +26,7 @@ const startServer = async () => {
   }
 
   server.listen(env.PORT, () => {
-    logger.info(`MIRROR 2K26 backend running on http://localhost:${env.PORT}`);
+    logger.info(`MIRROR 2K27 backend running on http://localhost:${env.PORT}`);
   });
 };
 

@@ -6,7 +6,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * MIRROR 2K26 design system — bold black & orange identity.
+ * MIRROR 2K27 design system — black, purple, and gold identity.
  * All colors are semantic tokens in oklch; components must use
  * utility classes derived from these tokens only.
  */
@@ -58,49 +58,70 @@
   --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
 }
 
+.hero-actions a {
+  transition: transform 250ms ease, box-shadow 250ms ease, border-color 250ms ease, background-color 250ms ease;
+}
+
+.hero-actions a:hover {
+  transform: translateY(-2px);
+}
+
+.hero-actions a:focus-visible {
+  outline: 2px solid rgb(255 208 138 / 90%);
+  outline-offset: 4px;
+}
+
+.hero-actions a svg {
+  transition: transform 250ms ease;
+}
+
+.hero-actions a:hover svg {
+  transform: translateX(3px);
+}
+
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.088 0 0);
-  --foreground: oklch(0.985 0 0);
-  --surface: oklch(0.13 0 0);
-  --surface-2: oklch(0.165 0 0);
-  --card: oklch(0.165 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.13 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.68 0.19 45);
-  --primary-foreground: oklch(0.09 0 0);
-  --secondary: oklch(0.13 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.16 0 0);
-  --muted-foreground: oklch(0.7 0 0);
-  --accent: oklch(0.75 0.155 60);
-  --accent-foreground: oklch(0.09 0 0);
+  --background: oklch(0.088 0.006 255);
+  --foreground: oklch(0.985 0.003 255);
+  --surface: oklch(0.13 0.008 255);
+  --surface-2: oklch(0.165 0.01 255);
+  --card: oklch(0.165 0.01 255);
+  --card-foreground: oklch(0.985 0.003 255);
+  --popover: oklch(0.13 0.008 255);
+  --popover-foreground: oklch(0.985 0.003 255);
+  --primary: oklch(0.51 0.22 300);
+  --primary-foreground: oklch(0.985 0.003 255);
+  --secondary: oklch(0.13 0.008 255);
+  --secondary-foreground: oklch(0.985 0.003 255);
+  --muted: oklch(0.16 0.01 255);
+  --muted-foreground: oklch(0.72 0.025 85);
+  --accent: oklch(0.84 0.17 88);
+  --accent-foreground: oklch(0.985 0.003 255);
   --destructive: oklch(0.62 0.21 25);
   --destructive-foreground: oklch(0.985 0 0);
   --success: oklch(0.72 0.17 155);
   --success-foreground: oklch(0.09 0 0);
-  --border: oklch(0.23 0 0);
-  --input: oklch(0.23 0 0);
-  --ring: oklch(0.68 0.19 45);
-  --chart-1: oklch(0.68 0.19 45);
-  --chart-2: oklch(0.75 0.155 60);
-  --chart-3: oklch(0.5 0.1 45);
-  --chart-4: oklch(0.85 0.1 70);
-  --chart-5: oklch(0.6 0.15 30);
-  --sidebar: oklch(0.13 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.68 0.19 45);
-  --sidebar-primary-foreground: oklch(0.09 0 0);
-  --sidebar-accent: oklch(0.16 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.23 0 0);
-  --sidebar-ring: oklch(0.68 0.19 45);
+  --border: oklch(0.23 0.025 300);
+  --input: oklch(0.23 0.025 300);
+  --ring: oklch(0.51 0.22 300);
+  --chart-1: oklch(0.51 0.22 300);
+  --chart-2: oklch(0.84 0.17 88);
+  --chart-3: oklch(0.43 0.2 300);
+  --chart-4: oklch(0.76 0.15 80);
+  --chart-5: oklch(0.67 0.2 320);
+  --sidebar: oklch(0.13 0.008 255);
+  --sidebar-foreground: oklch(0.985 0.003 255);
+  --sidebar-primary: oklch(0.51 0.22 300);
+  --sidebar-primary-foreground: oklch(0.985 0.003 255);
+  --sidebar-accent: oklch(0.16 0.01 255);
+  --sidebar-accent-foreground: oklch(0.985 0.003 255);
+  --sidebar-border: oklch(0.23 0.025 300);
+  --sidebar-ring: oklch(0.51 0.22 300);
 }
 
 .dark {
-  --background: oklch(0.088 0 0);
-  --foreground: oklch(0.985 0 0);
+  --background: oklch(0.088 0.006 255);
+  --foreground: oklch(0.985 0.003 255);
 }
 
 @layer base {
@@ -121,23 +142,65 @@
   }
 }
 
-/* Orange gradient text used on headings/highlights. */
+/* Purple-to-gold gradient text used on headings and highlights. */
 @utility text-gradient {
   background-image: linear-gradient(115deg, var(--primary) 10%, var(--accent) 90%);
+  background-size: 220% 100%;
+  animation: text-gradient-shimmer 5s ease-in-out infinite;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Selective orange glow for featured elements. */
+.bg-primary {
+  background-image: linear-gradient(
+    125deg,
+    var(--primary) 0%,
+    color-mix(in oklab, var(--primary) 88%, black) 100%
+  );
+}
+
+.text-white {
+  background-image: linear-gradient(110deg, #b7791f 15%, #ffd700 42%, #fff1a8 58%, #d4af37 82%);
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.timeline-card,
+.stat-card,
+.feature-card,
+.rule-card,
+.lux-card,
+.event-route-card,
+.contact-card,
+.contact-support-panel,
+.registration-panel,
+.about-event-panel,
+.about-emblem-panel,
+.mirror-stage,
+.prize-pool-panel {
+  background-color: color-mix(in oklab, var(--surface) 62%, transparent);
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--primary) 15%, transparent) 0%,
+    transparent 52%,
+    color-mix(in oklab, var(--accent) 8%, transparent) 100%
+  );
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+}
+
+/* Selective purple glow for featured elements. */
 @utility glow-primary {
   box-shadow: 0 0 32px -6px color-mix(in oklab, var(--primary) 55%, transparent);
 }
 
 @utility glass {
-  background-color: color-mix(in oklab, var(--surface) 72%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background-color: color-mix(in oklab, var(--surface) 58%, transparent);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
 }
 
 /* Subtle geometric grid pattern for hero/decorative sections. */
@@ -148,16 +211,1682 @@
   background-size: 44px 44px;
 }
 
-/*
- * Print: only the ticket (anything marked .print-area) is printed,
- * fitted to an A4 page.
- */
+.route-enter {
+  animation: route-enter 480ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.event-route-card,
+.contact-card {
+  animation: card-enter 600ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  transition:
+    transform 280ms ease,
+    border-color 280ms ease,
+    box-shadow 280ms ease;
+}
+
+.event-route-card:nth-child(2),
+.contact-card:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.event-route-card:nth-child(3),
+.contact-card:nth-child(3) {
+  animation-delay: 160ms;
+}
+
+.event-route-card:nth-child(4),
+.event-route-card:nth-child(5),
+.event-route-card:nth-child(6) {
+  animation-delay: 220ms;
+}
+
+.event-route-icon {
+  transition: transform 280ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.event-route-card:hover .event-route-icon {
+  transform: rotate(-8deg) scale(1.12);
+}
+
+.contact-card:hover {
+  transform: translateY(-6px);
+  border-color: color-mix(in oklab, var(--primary) 55%, var(--border));
+  box-shadow: 0 16px 36px color-mix(in oklab, var(--primary) 14%, transparent);
+}
+
+.contact-icon {
+  transition: transform 300ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.contact-card:hover .contact-icon {
+  transform: translateY(-3px) rotate(-8deg) scale(1.08);
+}
+
+.contact-support-panel {
+  animation: support-glow 4s ease-in-out infinite;
+}
+
+.contact-spark {
+  transform-origin: center;
+  animation: spark-turn 5s ease-in-out infinite;
+}
+
+.nav-mobile-link {
+  animation: nav-link-enter 350ms ease-out both;
+}
+
+.nav-mobile-link:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.nav-mobile-link:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.nav-mobile-link:nth-child(4) {
+  animation-delay: 135ms;
+}
+
+input,
+textarea,
+select {
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 24%, transparent);
+}
+
+.registration-form input:not([type='checkbox']),
+.registration-form textarea,
+.registration-form select {
+  background-color: var(--surface-2);
+  border-color: color-mix(in oklab, var(--foreground) 28%, var(--background));
+}
+
+.registration-form input::placeholder,
+.registration-form textarea::placeholder {
+  color: color-mix(in oklab, var(--foreground) 72%, var(--muted-foreground));
+  opacity: 1;
+}
+
+.registration-form input:not([type='checkbox']):focus,
+.registration-form textarea:focus,
+.registration-form select:focus {
+  border-color: var(--primary);
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--primary) 36%, transparent),
+    0 0 20px color-mix(in oklab, var(--primary) 18%, transparent);
+}
+
+.dust-field {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.page-scroll-progress {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--primary), var(--accent) 55%, var(--primary));
+  box-shadow: 0 0 12px color-mix(in oklab, var(--primary) 65%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.dust-particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 0 9px 2px color-mix(in oklab, var(--accent) 75%, transparent);
+  opacity: 0;
+  animation: dust-flow 12s linear infinite;
+  will-change: transform, opacity;
+}
+
+.dust-particle:nth-child(3n) {
+  width: 3px;
+  height: 3px;
+  background: var(--primary);
+  box-shadow: 0 0 9px 3px color-mix(in oklab, var(--primary) 72%, transparent);
+}
+
+.dust-particle:nth-child(5n) {
+  width: 4px;
+  height: 4px;
+  box-shadow: 0 0 12px 3px color-mix(in oklab, var(--accent) 82%, transparent);
+}
+
+.dust-particle:nth-child(11n) {
+  width: 5px;
+  height: 5px;
+  background: var(--primary);
+  box-shadow: 0 0 15px 4px color-mix(in oklab, var(--primary) 90%, transparent);
+}
+
+@keyframes dust-flow {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    transform: translate3d(9vw, -12vh, 0);
+    opacity: 0.9;
+  }
+  42% {
+    transform: translate3d(-10vw, -4vh, 0);
+  }
+  62% {
+    transform: translate3d(-4vw, 11vh, 0);
+  }
+  78% {
+    transform: translate3d(7vw, 7vh, 0);
+    opacity: 0.68;
+  }
+  100% {
+    transform: translate3d(-8vw, -10vh, 0);
+    opacity: 0;
+  }
+}
+
+.animated-grid {
+  background-position: 0 0;
+  animation: grid-drift 16s linear infinite;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+}
+
+.ambient-orb {
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.ambient-orb-left {
+  animation: orb-drift-left 11s ease-in-out infinite;
+}
+
+.ambient-orb-right {
+  animation: orb-drift-right 13s ease-in-out infinite;
+}
+
+.ambient-orb-center {
+  animation: orb-drift-center 15s ease-in-out infinite;
+}
+
+.hero-title-glow {
+  animation: hero-title-breathe 4.5s ease-in-out infinite;
+  text-shadow: 0 0 18px color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+.badge-spark {
+  animation: badge-spark 2.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.college-emblem {
+  animation: emblem-float 5s ease-in-out infinite;
+  filter: drop-shadow(0 8px 14px color-mix(in oklab, var(--primary) 14%, transparent));
+  transform-origin: center;
+  will-change: transform, filter;
+}
+
+.timeline-node {
+  animation: timeline-pulse 2.4s ease-out infinite;
+}
+
+.timeline-node:nth-of-type(2n) {
+  animation-delay: 1.2s;
+}
+
+.pointer-glow {
+  isolation: isolate;
+}
+
+.pointer-glow::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    280px circle at var(--pointer-x, 50%) var(--pointer-y, 50%),
+    color-mix(in oklab, var(--primary) 15%, transparent),
+    transparent 74%
+  );
+  opacity: 0;
+  transition: opacity 240ms ease;
+  pointer-events: none;
+}
+
+.pointer-glow:hover::before {
+  opacity: 1;
+}
+
+.timeline-rail {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--primary) 30%, transparent) 12%,
+    var(--primary) 50%,
+    color-mix(in oklab, var(--primary) 30%, transparent) 88%,
+    transparent
+  );
+  background-size: 100% 220%;
+  animation: timeline-flow 4s linear infinite;
+}
+
+.heading-accent {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  padding-bottom: 0.45rem;
+}
+
+.heading-accent::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 3.5rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--primary), color-mix(in oklab, var(--accent) 65%, transparent), transparent);
+  transform-origin: left;
+  animation: heading-underline 900ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.timeline-card {
+  transform: perspective(900px) rotateX(0);
+  transform-origin: center bottom;
+  transition: transform 350ms ease, border-color 350ms ease, box-shadow 350ms ease;
+}
+
+.team-photo img {
+  transition: transform 700ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.team-photo:hover img {
+  transform: scale(1.08);
+}
+
+.registration-panel {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.registration-panel::before,
+.registration-panel::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 12rem;
+  height: 12rem;
+  border: 1px solid color-mix(in oklab, var(--primary) 16%, transparent);
+  border-radius: 9999px;
+  animation: registration-orbit 8s linear infinite;
+}
+
+.registration-panel::before {
+  top: -8rem;
+  left: -5rem;
+}
+
+.registration-panel::after {
+  right: -5rem;
+  bottom: -8rem;
+  animation-direction: reverse;
+  animation-duration: 10s;
+}
+
+.lux-card::after {
+  content: '';
+  position: absolute;
+  inset: -60% -70%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    color-mix(in oklab, var(--accent) 55%, transparent) 48%,
+    color-mix(in oklab, var(--primary) 18%, transparent) 50%,
+    transparent 60%
+  );
+  transform: translateX(-45%) rotate(8deg);
+  transition: transform 900ms ease;
+  pointer-events: none;
+}
+
+.lux-card:hover::after {
+  transform: translateX(45%) rotate(8deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .timeline-card:hover {
+    transform: perspective(900px) rotateX(2deg) translateY(-3px);
+  }
+}
+
+.hero-actions {
+  animation: actions-rise 900ms cubic-bezier(0.2, 0.75, 0.25, 1) 420ms both;
+}
+
+.action-primary {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--primary) 18%, transparent);
+}
+
+.action-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, color-mix(in oklab, var(--accent) 65%, transparent) 46%, transparent 72%);
+  transform: translateX(-130%);
+  animation: button-shine 3.8s ease-in-out 1.2s infinite;
+}
+
+.action-secondary {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 5%, transparent);
+}
+
+.mirror-stage {
+  animation: frame-reveal 1.1s cubic-bezier(0.2, 0.75, 0.25, 1) 650ms both;
+  isolation: isolate;
+  transition: box-shadow 500ms ease;
+  background-image:
+    radial-gradient(ellipse at center, color-mix(in oklab, var(--primary) 12%, transparent), transparent 68%),
+    linear-gradient(135deg, color-mix(in oklab, var(--primary) 12%, transparent), transparent 48%, color-mix(in oklab, var(--accent) 8%, transparent));
+}
+
+.mirror-stage::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    color-mix(in oklab, var(--accent) 5%, transparent) 44%,
+    color-mix(in oklab, var(--accent) 18%, transparent) 50%,
+    color-mix(in oklab, var(--accent) 5%, transparent) 56%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  animation: stage-light-sweep 8s ease-in-out 1.8s infinite;
+}
+
+.mirror-stage:hover {
+  box-shadow: 0 0 70px color-mix(in oklab, var(--primary) 28%, transparent);
+}
+
+.mirror-stage-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--primary) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--primary) 8%, transparent) 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: radial-gradient(ellipse at center, black 10%, transparent 78%);
+  opacity: 0.65;
+  animation: stage-grid-drift 24s linear infinite;
+  transition: opacity 600ms ease;
+}
+
+.mirror-stage:hover .mirror-stage-grid {
+  opacity: 1;
+}
+
+.mirror-stage-glow {
+  position: absolute;
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, color-mix(in oklab, var(--primary) 28%, transparent), transparent 68%);
+  filter: blur(18px);
+  will-change: transform, opacity;
+}
+
+.mirror-stage-glow-left {
+  top: -34%;
+  left: 8%;
+  animation: stage-glow-drift 8s ease-in-out infinite;
+}
+
+.mirror-stage-glow-right {
+  right: 4%;
+  bottom: -42%;
+  animation: stage-glow-drift 10s ease-in-out -3s infinite reverse;
+}
+
+.mirror-stage-orbit {
+  top: 50%;
+  left: 50%;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in oklab, var(--primary) 28%, transparent);
+  transition: border-color 600ms ease;
+}
+
+.mirror-stage:hover .mirror-stage-orbit {
+  border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+  border-radius: 50%;
+}
+
+.mirror-stage-orbit-outer {
+  width: 62%;
+  animation: stage-orbit 28s linear infinite;
+}
+
+.mirror-stage-orbit-inner {
+  width: 42%;
+  border-style: dashed;
+  border-color: color-mix(in oklab, var(--primary) 18%, transparent);
+  animation: stage-orbit 38s linear infinite reverse;
+}
+
+.mirror-stage-orbit-dot {
+  position: absolute;
+  top: 12%;
+  left: 12%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px 3px color-mix(in oklab, var(--primary) 70%, transparent);
+  animation: stage-dot-pulse 2.6s ease-in-out infinite;
+}
+
+.mirror-stage-content {
+  animation: stage-content-rise 900ms cubic-bezier(0.2, 0.75, 0.25, 1) 950ms both;
+}
+
+.mirror-stage-kicker,
+.mirror-stage-caption {
+  animation: stage-caption-in 750ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.mirror-stage-kicker {
+  animation-delay: 1.1s;
+}
+
+.mirror-stage-caption {
+  animation-delay: 1.35s;
+}
+
+.mirror-stage-signal {
+  background-size: 200% 100%;
+  animation: stage-signal-flow 3.2s ease-in-out infinite;
+}
+
+.mirror-stage-title {
+  animation:
+    mirror-title-reveal 1.1s cubic-bezier(0.2, 0.75, 0.25, 1) 1.2s both,
+    mirror-title-pulse 4s ease-in-out 2.3s infinite;
+  text-shadow: 0 0 28px color-mix(in oklab, var(--primary) 28%, transparent);
+}
+
+.event-countdown {
+  perspective: 800px;
+  animation: countdown-enter 900ms cubic-bezier(0.2, 0.75, 0.25, 1) 1.15s both;
+}
+
+.countdown-unit {
+  min-height: 4.75rem;
+  border: 1px solid color-mix(in oklab, var(--primary) 38%, transparent);
+  border-radius: 0.65rem;
+  background:
+    linear-gradient(145deg, color-mix(in oklab, var(--primary) 18%, transparent), transparent 58%),
+    rgb(15 23 42 / 82%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--accent) 8%, transparent),
+    0 10px 24px color-mix(in oklab, var(--primary) 10%, transparent);
+  transform: skewX(-2deg);
+  transition: transform 280ms ease, border-color 280ms ease, box-shadow 280ms ease;
+}
+
+.countdown-unit::before,
+.countdown-unit::after {
+  content: '';
+  position: absolute;
+  height: 1px;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--accent) 85%, transparent), transparent);
+  opacity: 0.8;
+}
+
+.countdown-unit::before {
+  top: 0;
+  left: 31%;
+}
+
+.countdown-unit::after {
+  bottom: 0;
+  left: 31%;
+}
+
+.countdown-unit:hover {
+  transform: translateY(-4px) skewX(-2deg) scale(1.025);
+  border-color: color-mix(in oklab, var(--accent) 75%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--accent) 12%, transparent),
+    0 14px 32px color-mix(in oklab, var(--primary) 22%, transparent);
+}
+
+.countdown-value {
+  position: relative;
+  z-index: 2;
+  color: var(--accent);
+  font-family: "Poppins", ui-monospace, monospace;
+  font-size: clamp(1.55rem, 7vw, 2.35rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 0 8px color-mix(in oklab, var(--primary) 85%, transparent),
+    0 0 18px color-mix(in oklab, var(--primary) 55%, transparent);
+  animation: countdown-digit 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.countdown-label {
+  position: relative;
+  z-index: 2;
+  margin-top: 0.42rem;
+  color: var(--primary);
+  font-size: clamp(0.5rem, 2vw, 0.68rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px color-mix(in oklab, var(--primary) 55%, transparent);
+}
+
+.countdown-scan {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--accent) 70%, transparent), transparent);
+  box-shadow: 0 0 10px color-mix(in oklab, var(--primary) 50%, transparent);
+  animation: countdown-scan 4s linear infinite;
+}
+
+@keyframes countdown-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scaleX(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleX(1);
+  }
+}
+
+@keyframes countdown-digit {
+  0% {
+    opacity: 0.35;
+    transform: translateY(-7px) scaleY(0.7);
+    filter: blur(3px);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(2px) scaleY(1.06);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+@keyframes countdown-scan {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px) scale(1.02);
+  border-color: color-mix(in oklab, var(--primary) 55%, transparent);
+  box-shadow: 0 14px 35px color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+.stat-card p:first-child {
+  animation: stat-glow 3s ease-in-out infinite;
+}
+
+.feature-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 350ms ease, border-color 350ms ease, box-shadow 350ms ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-7px);
+  border-color: color-mix(in oklab, var(--primary) 48%, transparent);
+  box-shadow: 0 18px 42px color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+.feature-icon {
+  transform-origin: center;
+  transition: box-shadow 350ms ease, background-color 350ms ease;
+}
+
+.feature-card:hover .feature-icon {
+  animation: feature-icon-pop 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  background-color: color-mix(in oklab, var(--primary) 20%, transparent);
+  box-shadow: 0 0 22px color-mix(in oklab, var(--primary) 24%, transparent);
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 45%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--accent) 95%, transparent), transparent);
+  transition: left 700ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.feature-card:hover::before {
+  left: 120%;
+}
+
+.feature-card::after {
+  content: '';
+  position: absolute;
+  right: -3rem;
+  bottom: -3rem;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--primary) 8%, transparent);
+  filter: blur(2px);
+  transition: transform 400ms ease, background 400ms ease;
+}
+
+.feature-card:hover::after {
+  transform: scale(1.5);
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+}
+
+.rule-card {
+  will-change: transform;
+  transition: transform 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+}
+
+.rule-card:hover {
+  transform: translateY(-4px);
+}
+
+.rule-card:hover .relative {
+  animation: icon-pop 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes actions-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes button-shine {
+  0%, 72%, 100% {
+    transform: translateX(-130%);
+  }
+  88% {
+    transform: translateX(130%);
+  }
+}
+
+@keyframes frame-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes stage-grid-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 38px 38px;
+  }
+}
+
+@keyframes stage-glow-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.92);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(1.5rem, -1rem, 0) scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes stage-orbit {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes stage-light-sweep {
+  0%, 15% {
+    transform: translateX(-120%);
+  }
+  55%, 100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes stage-content-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stage-caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stage-dot-pulse {
+  0%, 100% {
+    transform: scale(0.85);
+    box-shadow: 0 0 9px 2px color-mix(in oklab, var(--primary) 55%, transparent);
+  }
+  50% {
+    transform: scale(1.2);
+    box-shadow: 0 0 16px 5px color-mix(in oklab, var(--primary) 85%, transparent);
+  }
+}
+
+@keyframes stage-signal-flow {
+  0%, 100% {
+    background-position: 100% 0;
+    opacity: 0.55;
+  }
+  50% {
+    background-position: 0 0;
+    opacity: 1;
+  }
+}
+
+@keyframes mirror-title-pulse {
+  0%, 100% {
+    transform: scale(1);
+    text-shadow: 0 0 22px color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+  50% {
+    transform: scale(1.025);
+    text-shadow: 0 0 38px color-mix(in oklab, var(--primary) 45%, transparent);
+  }
+}
+
+@keyframes mirror-title-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}
+
+@keyframes stat-glow {
+  0%, 100% {
+    text-shadow: 0 0 12px color-mix(in oklab, var(--primary) 12%, transparent);
+  }
+  50% {
+    text-shadow: 0 0 22px color-mix(in oklab, var(--primary) 38%, transparent);
+  }
+}
+
+@keyframes icon-pop {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  45% {
+    transform: scale(1.14) rotate(-5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes feature-icon-pop {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  45% {
+    transform: scale(1.14) rotate(-8deg);
+  }
+  75% {
+    transform: scale(1.06) rotate(5deg);
+  }
+}
+
+@keyframes grid-drift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 44px 44px;
+  }
+}
+
+@keyframes text-gradient-shimmer {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes route-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nav-link-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes support-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 color-mix(in oklab, var(--primary) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 34px color-mix(in oklab, var(--primary) 12%, transparent);
+  }
+}
+
+@keyframes spark-turn {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(18deg) scale(1.12);
+  }
+}
+
+@keyframes orb-drift-left {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(6rem, 3rem, 0) scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes orb-drift-right {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-5rem, 7rem, 0) scale(1.15);
+  }
+}
+
+@keyframes orb-drift-center {
+  0%, 100% {
+    transform: translate3d(-50%, 0, 0) scale(0.9);
+  }
+  50% {
+    transform: translate3d(-50%, -3rem, 0) scale(1.1);
+  }
+}
+
+@keyframes hero-title-breathe {
+  0%, 100% {
+    transform: scale(1);
+    text-shadow: 0 0 18px color-mix(in oklab, var(--primary) 12%, transparent);
+  }
+  50% {
+    transform: scale(1.012);
+    text-shadow: 0 0 28px color-mix(in oklab, var(--primary) 28%, transparent);
+  }
+}
+
+@keyframes badge-spark {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(12deg) scale(1.18);
+  }
+}
+
+@keyframes emblem-float {
+  0%, 100% {
+    transform: translateY(-0.75rem) rotate(-1deg);
+    filter: drop-shadow(0 8px 14px color-mix(in oklab, var(--primary) 14%, transparent));
+  }
+  50% {
+    transform: translateY(-1.15rem) rotate(1deg);
+    filter: drop-shadow(0 12px 20px color-mix(in oklab, var(--primary) 24%, transparent));
+  }
+}
+
+@keyframes timeline-pulse {
+  0%, 100% {
+    box-shadow: 0 0 18px color-mix(in oklab, var(--primary) 28%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 18px color-mix(in oklab, var(--primary) 52%, transparent),
+      0 0 0 7px color-mix(in oklab, var(--primary) 8%, transparent);
+  }
+}
+
+@keyframes timeline-flow {
+  from {
+    background-position: 0 100%;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes heading-underline {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes registration-orbit {
+  0% {
+    transform: rotate(0deg) scale(0.9);
+    opacity: 0.45;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.12);
+    opacity: 0.9;
+  }
+  100% {
+    transform: rotate(360deg) scale(0.9);
+    opacity: 0.45;
+  }
+}
+
+.about-event-panel {
+  border-color: color-mix(in oklab, var(--primary) 70%, transparent);
+  box-shadow: 0 0 24px color-mix(in oklab, var(--primary) 8%, transparent);
+}
+
+.about-event-panel--visible {
+  animation:
+    about-panel-reveal 850ms cubic-bezier(0.2, 0.75, 0.25, 1) both,
+    about-panel-glow 2.8s ease-in-out 850ms infinite;
+}
+
+@keyframes about-panel-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes about-panel-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 24px color-mix(in oklab, var(--primary) 8%, transparent);
+    border-color: color-mix(in oklab, var(--primary) 60%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 38px color-mix(in oklab, var(--primary) 22%, transparent);
+    border-color: var(--primary);
+  }
+}
+
+.about-emblem {
+  position: relative;
+  display: grid;
+  width: 100%;
+  max-width: 20rem;
+  aspect-ratio: 1;
+  place-items: center;
+}
+
+.about-emblem--visible {
+  animation: about-emblem-zoom 3.2s ease-in-out 1.5s infinite;
+  transform-origin: center;
+}
+
+.about-emblem-ring {
+  fill: none;
+  stroke: var(--primary);
+}
+
+.about-emblem-ring--outer {
+  opacity: 0.6;
+}
+
+.about-emblem-ring--middle {
+  stroke: color-mix(in oklab, var(--primary) 75%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 1000 1000;
+  filter: drop-shadow(0 0 8px color-mix(in oklab, var(--primary) 18%, transparent));
+}
+
+.about-emblem-ring--inner {
+  stroke-width: 4;
+  stroke-dasharray: 1000 1000;
+  filter: drop-shadow(0 0 10px color-mix(in oklab, var(--primary) 28%, transparent));
+}
+
+.about-emblem--visible .about-emblem-ring--middle {
+  animation: about-circle-form 1.35s ease-out both;
+}
+
+.about-emblem--visible .about-emblem-ring--inner {
+  animation: about-circle-form 1.15s ease-out 180ms both;
+}
+
+@keyframes about-circle-form {
+  from {
+    stroke-dashoffset: 1000;
+    opacity: 0.15;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes about-emblem-zoom {
+  0%,
+  100% {
+    transform: scale(0.96);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+[data-reveal-state="pending"] {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(1.25rem);
+}
+
+[data-reveal-state="visible"] {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+  transition:
+    opacity 700ms ease,
+    filter 700ms ease,
+    transform 700ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.prize-pool-panel {
+  background:
+    radial-gradient(circle at 18% 50%, color-mix(in oklab, var(--primary) 20%, transparent), transparent 24%),
+    radial-gradient(circle at 82% 50%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 22%),
+    linear-gradient(135deg, color-mix(in oklab, var(--primary) 16%, transparent), transparent 55%, color-mix(in oklab, var(--accent) 12%, transparent)),
+    color-mix(in oklab, var(--surface) 68%, transparent);
+  box-shadow:
+    0 18px 50px color-mix(in oklab, var(--primary) 12%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+  isolation: isolate;
+  transition: transform 350ms ease, border-color 350ms ease, box-shadow 350ms ease;
+  animation: prize-panel-enter 900ms cubic-bezier(0.2, 0.75, 0.25, 1) both, prize-panel-glow 3.5s ease-in-out 900ms infinite;
+}
+
+.prize-pool-panel:hover {
+  transform: translateY(-4px) scale(1.005);
+  border-color: color-mix(in oklab, var(--primary) 70%, transparent);
+  box-shadow: 0 22px 65px color-mix(in oklab, var(--primary) 24%, transparent), inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+
+.prize-pool-panel::before,
+.prize-pool-panel::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.prize-pool-panel::before {
+  left: 12%;
+  right: 12%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--accent) 90%, transparent), transparent);
+  filter: drop-shadow(0 0 8px color-mix(in oklab, var(--primary) 80%, transparent));
+  animation: prize-top-signal 3s ease-in-out infinite;
+}
+
+.prize-pool-panel::after {
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(100deg, transparent 0%, rgb(255 255 255 / 16%) 50%, transparent 100%);
+  transform: translateX(-140%);
+  animation: prize-light-sweep 4.8s ease-in-out 1.2s infinite;
+}
+
+.prize-pool-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--primary) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--primary) 5%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(circle at center, black 0%, transparent 72%);
+  animation: prize-grid-flow 12s linear infinite;
+}
+
+.prize-pool-scanline {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--accent) 65%, transparent), transparent);
+  box-shadow: 0 0 14px color-mix(in oklab, var(--primary) 55%, transparent);
+  animation: prize-scan 5s linear infinite;
+}
+
+.prize-pool-glow {
+  position: absolute;
+  width: 8rem;
+  height: 8rem;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--primary) 16%, transparent);
+  filter: blur(28px);
+  animation: prize-glow-drift 6s ease-in-out infinite;
+}
+
+.prize-pool-glow-left {
+  left: -3rem;
+  bottom: -5rem;
+}
+
+.prize-pool-glow-right {
+  right: -3rem;
+  top: -5rem;
+  animation-delay: -3s;
+}
+
+.prize-pool-icon {
+  box-shadow: 0 0 28px color-mix(in oklab, var(--primary) 24%, transparent);
+  animation: prize-trophy-pop 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 500ms both, prize-icon-pulse 3s ease-in-out 1.6s infinite;
+}
+
+.prize-pool-icon svg {
+  filter: drop-shadow(0 0 8px color-mix(in oklab, var(--primary) 55%, transparent));
+  animation: prize-trophy-shine 3.2s ease-in-out 1.4s infinite;
+}
+
+.prize-pool-emblem {
+  border-radius: 9999px;
+  background: radial-gradient(circle, color-mix(in oklab, var(--primary) 18%, transparent), transparent 68%);
+  filter: drop-shadow(0 8px 18px color-mix(in oklab, var(--primary) 18%, transparent));
+}
+
+.prize-pool-orbit {
+  position: absolute;
+  border: 1px solid color-mix(in oklab, var(--primary) 22%, transparent);
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.prize-pool-orbit::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 0 9px 3px color-mix(in oklab, var(--primary) 70%, transparent);
+}
+
+.prize-pool-orbit-one {
+  inset: 2px;
+  animation: prize-orbit-spin 5s linear infinite;
+}
+
+.prize-pool-orbit-two {
+  inset: 7px;
+  border-style: dashed;
+  animation: prize-orbit-spin 7s linear infinite reverse;
+}
+
+.prize-pool-amount {
+  text-shadow: 0 0 24px color-mix(in oklab, var(--primary) 35%, transparent);
+  animation: prize-amount-rise 900ms cubic-bezier(0.2, 0.75, 0.25, 1) 700ms both;
+}
+
+.prize-pool-kicker {
+  animation: prize-kicker-in 700ms ease-out 650ms both;
+}
+
+.prize-pool-amount span {
+  background: linear-gradient(110deg, #b7791f 15%, #ffd700 42%, #fff1a8 58%, #d4af37 82%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: prize-number-shimmer 3.5s ease-in-out 1.2s infinite;
+}
+
+.prize-pool-currency {
+  color: #f4c430;
+  filter: drop-shadow(0 0 8px rgb(212 175 55 / 45%));
+}
+
+.prize-pool-particles span {
+  position: absolute;
+  z-index: 1;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 0 9px 2px color-mix(in oklab, var(--primary) 55%, transparent);
+  opacity: 0;
+  animation: prize-particle-rise 5s ease-in-out infinite;
+}
+
+.prize-pool-particles span:nth-child(1) { left: 8%; bottom: 12%; animation-delay: 0.2s; }
+.prize-pool-particles span:nth-child(2) { left: 21%; bottom: 8%; animation-delay: 1.7s; }
+.prize-pool-particles span:nth-child(3) { left: 38%; bottom: 18%; animation-delay: 3.1s; }
+.prize-pool-particles span:nth-child(4) { left: 58%; bottom: 10%; animation-delay: 0.9s; }
+.prize-pool-particles span:nth-child(5) { right: 29%; bottom: 16%; animation-delay: 2.4s; }
+.prize-pool-particles span:nth-child(6) { right: 18%; bottom: 8%; animation-delay: 3.8s; }
+.prize-pool-particles span:nth-child(7) { right: 8%; bottom: 20%; animation-delay: 1.2s; }
+.prize-pool-particles span:nth-child(8) { left: 48%; bottom: 5%; animation-delay: 4.2s; }
+
+@keyframes prize-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes prize-panel-glow {
+  0%, 100% {
+    border-color: color-mix(in oklab, var(--primary) 35%, transparent);
+    box-shadow: 0 18px 50px color-mix(in oklab, var(--primary) 10%, transparent), inset 0 1px 0 rgb(255 255 255 / 6%);
+  }
+  50% {
+    border-color: color-mix(in oklab, var(--primary) 65%, transparent);
+    box-shadow: 0 18px 60px color-mix(in oklab, var(--primary) 22%, transparent), inset 0 1px 0 rgb(255 255 255 / 8%);
+  }
+}
+
+@keyframes prize-light-sweep {
+  0%, 18%, 100% {
+    transform: translateX(-140%);
+  }
+  55%, 72% {
+    transform: translateX(360%);
+  }
+}
+
+@keyframes prize-glow-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.9);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(1.25rem, -0.5rem, 0) scale(1.1);
+    opacity: 0.9;
+  }
+}
+
+@keyframes prize-trophy-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes prize-icon-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes prize-amount-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes prize-top-signal {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scaleX(0.35);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes prize-grid-flow {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 24px 24px;
+  }
+}
+
+@keyframes prize-scan {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.8;
+  }
+  88% {
+    opacity: 0.8;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes prize-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes prize-trophy-shine {
+  0%, 100% {
+    transform: rotate(-4deg) scale(1);
+  }
+  50% {
+    transform: rotate(5deg) scale(1.08);
+  }
+}
+
+@keyframes prize-kicker-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.55em;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes prize-number-shimmer {
+  0%, 100% {
+    background-position: 100% 50%;
+  }
+  50% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes prize-particle-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.7);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(12px, -58px, 0) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  button:hover,
+  .hero-actions a:hover,
+  .contact-card:hover,
+  .event-route-card:hover,
+  .stat-card:hover,
+  .feature-card:hover,
+  .feature-card:hover .feature-icon,
+  .rule-card:hover,
+  .lux-card:hover,
+  .timeline-card:hover,
+  .prize-pool-panel:hover,
+  .countdown-unit:hover {
+    transform: none !important;
+  }
+
+  .contact-card:hover .contact-icon,
+  .event-route-card:hover .event-route-icon {
+    transform: none !important;
+  }
+
+  .dust-particle,
+  .route-enter,
+  .event-route-card,
+  .event-route-icon,
+  .contact-card,
+  .contact-support-panel,
+  .contact-icon,
+  .contact-spark,
+  .nav-mobile-link,
+  .nav-indicator,
+  input,
+  textarea,
+  select,
+  .about-event-panel,
+  .about-emblem--visible,
+  .animated-grid,
+  .ambient-orb,
+  .hero-title-glow,
+  .badge-spark,
+  .college-emblem,
+  .timeline-node,
+  .timeline-rail,
+  .heading-accent::after,
+  .text-gradient,
+  .hero-actions,
+  .action-primary::after,
+  .mirror-stage,
+  .mirror-stage::after,
+  .mirror-stage-grid,
+  .mirror-stage-glow,
+  .mirror-stage-orbit,
+  .mirror-stage-orbit-dot,
+  .mirror-stage-content,
+  .mirror-stage-kicker,
+  .mirror-stage-caption,
+  .mirror-stage-signal,
+  .mirror-stage-title,
+  .event-countdown,
+  .countdown-value,
+  .countdown-scan,
+  .stat-card p:first-child,
+  .feature-card::before,
+  .feature-card:hover .feature-icon,
+  .rule-card:hover .relative,
+  .registration-panel::before,
+  .registration-panel::after,
+  .prize-pool-panel,
+  .prize-pool-panel::after,
+  .prize-pool-panel::before,
+  .prize-pool-glow,
+  .prize-pool-icon,
+  .prize-pool-icon svg,
+  .prize-pool-emblem,
+  .prize-pool-orbit,
+  .prize-pool-grid,
+  .prize-pool-scanline,
+  .prize-pool-kicker,
+  .prize-pool-amount,
+  .prize-pool-amount span,
+  .prize-pool-particles span {
+    animation: none;
+  }
+
+  [data-reveal-state="pending"],
+  [data-reveal-state="visible"] {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+
+  .about-event-panel {
+    border-color: var(--primary);
+    box-shadow: 0 0 24px color-mix(in oklab, var(--primary) 12%, transparent);
+  }
+
+  .about-event-panel--visible {
+    animation: none;
+  }
+
+  .about-emblem--visible .about-emblem-ring--middle,
+  .about-emblem--visible .about-emblem-ring--inner {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .dust-particle {
+    opacity: 0.48;
+    will-change: auto;
+  }
+}
+
+/* Print the participant ticket at standard landscape visiting-card size. */
 @page {
-  size: A4 portrait;
-  margin: 12mm;
+  size: 3.5in 2in;
+  margin: 0;
 }
 
 @media print {
+  html,
+  body {
+    width: 3.5in;
+    height: 2in;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
   body * {
     visibility: hidden;
   }
@@ -166,12 +1895,17 @@
     visibility: visible;
   }
   .print-area {
-    position: absolute;
+    position: fixed;
     left: 0;
     top: 0;
-    width: 100%;
-    border-radius: 0 !important;
+    width: 3.5in !important;
+    height: 2in !important;
+    margin: 0 !important;
+    aspect-ratio: auto;
+    border-radius: 2mm !important;
     box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .no-print {
     display: none !important;
